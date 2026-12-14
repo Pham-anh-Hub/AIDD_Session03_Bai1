@@ -1,4 +1,4 @@
-const { overdue, todayLocal, unassigned } = require('./filters');
+const { overdue, todayLocal } = require('./filters');
 const { team } = require('./team');
 // Gom việc quá hạn theo từng người trong nhóm.
 function groupByOwner(tasks, now) {
@@ -23,7 +23,7 @@ function weeklyReport(tasks, now) {
   const done = tasks.filter(t => t.done).length;
   const byOwner = overdueByOwner(tasks, now).map(([name, n]) => `- ${name}: ${n}`);
   const soon = upcoming(tasks, now, 3).map(t => `- ${t.title} · ${t.owner ?? 'Chưa giao'} · ${dm(t.due)}`);
-  const free = unassigned(tasks, now).map(t => `- ${t.title} · ${dm(t.due)}`);
+  const free = tasks.filter(t => !t.done && !t.owner).map(t => `- ${t.title} · ${dm(t.due)}`);
   return [
     `Báo cáo tuần đến ${now.toLocaleDateString('vi-VN')}`,
     `Tổng số việc: ${tasks.length}`,
@@ -50,11 +50,4 @@ function personalReport(tasks, now, name) {
     ...upcoming(tasks, now, 3).filter(t => t.owner === name).map(line),
   ].join('\n');
 }
-// Báo cáo riêng các công việc chưa giao tính đến ngày người dùng chọn.
-function unassignedReport(tasks, now) {
-  const list = unassigned(tasks, now);
-  const header = `Việc chưa giao đến ${now.toLocaleDateString('vi-VN')}: ${list.length}`;
-  if (list.length === 0) return header;
-  return [header, ...list.map(t => `- ${t.title} · ${dm(t.due)}`)].join('\n');
-}
-module.exports = { weeklyReport, personalReport, unassignedReport, overdueByOwner, upcoming, groupByOwner };
+module.exports = { weeklyReport, personalReport, overdueByOwner, upcoming, groupByOwner };
